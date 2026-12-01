@@ -133,6 +133,8 @@ static cipher_env_t cipher_env;
 static void
 stat_update_cb(EV_P_ ev_timer *watcher, int revents)
 {
+    (void)watcher;
+    (void)revents;
 #ifndef __MINGW32__
     struct sockaddr_un svaddr, claddr;
 #endif
@@ -176,7 +178,7 @@ stat_update_cb(EV_P_ ev_timer *watcher, int revents)
         strncpy(svaddr.sun_path, manager_address, sizeof(svaddr.sun_path) - 1);
 
         if (sendto(sfd, resp, strlen(resp) + 1, 0, (struct sockaddr *)&svaddr,
-                   sizeof(struct sockaddr_un)) != msgLen) {
+                   sizeof(struct sockaddr_un)) != (ssize_t)msgLen) {
             ERROR("stat_sendto");
             close(sfd);
             return;
@@ -204,7 +206,7 @@ stat_update_cb(EV_P_ ev_timer *watcher, int revents)
 
         size_t addr_len = get_sockaddr_len((struct sockaddr *)&storage);
         if (sendto(sfd, resp, strlen(resp) + 1, 0, (struct sockaddr *)&storage,
-                   addr_len) != msgLen) {
+                   addr_len) != (ssize_t)msgLen) {
             ERROR("stat_sendto");
             close(sfd);
             return;
@@ -560,7 +562,7 @@ connect_to_remote(EV_P_ struct addrinfo *res,
             } else {
                 ERROR("sendto");
             }
-        } else if (s <= server->buf->len) {
+        } else if ((size_t)s <= server->buf->len) {
             server->buf->idx += s;
             server->buf->len -= s;
         } else {
@@ -586,6 +588,7 @@ connect_to_remote(EV_P_ struct addrinfo *res,
 static void
 server_recv_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     server_ctx_t *server_recv_ctx = (server_ctx_t *)w;
     server_t *server              = server_recv_ctx->server;
     remote_t *remote              = NULL;
@@ -642,7 +645,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
     // handle incomplete header part 1
     if (server->stage == STAGE_INIT) {
         buf->len += r;
-        if (buf->len <= enc_get_iv_len(&cipher_env) + 1) {
+        if (buf->len <= (size_t)(enc_get_iv_len(&cipher_env) + 1)) {
             // wait for more
             return;
         }
@@ -716,7 +719,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
                 close_and_free_remote(EV_A_ remote);
                 close_and_free_server(EV_A_ server);
             }
-        } else if (s < remote->buf->len) {
+        } else if ((size_t)s < remote->buf->len) {
             remote->buf->len -= s;
             remote->buf->idx  = s;
             ev_io_stop(EV_A_ & server_recv_ctx->io);
@@ -780,7 +783,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
         } else if ((atyp & ADDRTYPE_MASK) == 3) {
             // Domain name
             uint8_t name_len = *(uint8_t *)(server->buf->array + offset);
-            if (name_len + 4 <= server->buf->len) {
+            if ((size_t)(name_len + 4) <= server->buf->len) {
                 memcpy(host, server->buf->array + offset + 1, name_len);
                 offset += name_len + 1;
             } else {
@@ -860,7 +863,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
 
         offset += 2;
 
-        if (server->buf->len < offset) {
+        if (server->buf->len < (size_t)offset) {
             report_addr(server->fd, MALFORMED);
             close_and_free_server(EV_A_ server);
             return;
@@ -922,6 +925,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
 static void
 server_send_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     server_ctx_t *server_send_ctx = (server_ctx_t *)w;
     server_t *server              = server_send_ctx->server;
     remote_t *remote              = server->remote;
@@ -951,7 +955,7 @@ server_send_cb(EV_P_ ev_io *w, int revents)
                 close_and_free_server(EV_A_ server);
             }
             return;
-        } else if (s < server->buf->len) {
+        } else if ((size_t)s < server->buf->len) {
             // partly sent, move memory, wait for the next time to send
             server->buf->len -= s;
             server->buf->idx += s;
@@ -977,12 +981,15 @@ server_send_cb(EV_P_ ev_io *w, int revents)
 static void
 block_list_clear_cb(EV_P_ ev_timer *watcher, int revents)
 {
+    (void)watcher;
+    (void)revents;
     clear_block_list();
 }
 
 static void
 server_timeout_cb(EV_P_ ev_timer *watcher, int revents)
 {
+    (void)revents;
     server_ctx_t *server_ctx
         = cork_container_of(watcher, server_ctx_t, watcher);
     server_t *server = server_ctx->server;
@@ -1075,6 +1082,7 @@ server_resolve_cb(struct sockaddr *addr, void *data)
 static void
 remote_recv_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     remote_ctx_t *remote_recv_ctx = (remote_ctx_t *)w;
     remote_t *remote              = remote_recv_ctx->remote;
     server_t *server              = remote->server;
@@ -1135,7 +1143,7 @@ remote_recv_cb(EV_P_ ev_io *w, int revents)
             close_and_free_remote(EV_A_ remote);
             close_and_free_server(EV_A_ server);
         }
-    } else if (s < server->buf->len) {
+    } else if ((size_t)s < server->buf->len) {
         server->buf->len -= s;
         server->buf->idx  = s;
         ev_io_stop(EV_A_ & remote_recv_ctx->io);
@@ -1151,6 +1159,7 @@ remote_recv_cb(EV_P_ ev_io *w, int revents)
 static void
 remote_send_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     remote_ctx_t *remote_send_ctx = (remote_ctx_t *)w;
     remote_t *remote              = remote_send_ctx->remote;
     server_t *server              = remote->server;
@@ -1211,7 +1220,7 @@ remote_send_cb(EV_P_ ev_io *w, int revents)
                 close_and_free_server(EV_A_ server);
             }
             return;
-        } else if (s < remote->buf->len) {
+        } else if ((size_t)s < remote->buf->len) {
             // partly sent, move memory, wait for the next time to send
             remote->buf->len -= s;
             remote->buf->idx += s;
@@ -1426,6 +1435,7 @@ signal_cb(EV_P_ ev_signal *w, int revents)
 static void
 accept_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     listen_ctx_t *listener = (listen_ctx_t *)w;
     int serverfd           = accept(listener->fd, NULL, NULL);
     if (serverfd == -1) {

@@ -472,7 +472,7 @@ bytes_to_key_with_size(const char *pass, size_t len, uint8_t *md, size_t md_size
     uint8_t result[128];
     enc_md5((const unsigned char *)pass, len, result);
     memcpy(md, result, 16);
-    int i = 16;
+    size_t i = 16;
     for (; i < md_size; i += 16) {
         memcpy(result + 16, pass, len);
         enc_md5(result, 16 + len, result);
@@ -484,6 +484,7 @@ int
 bytes_to_key(const cipher_t *cipher, const digest_type_t *md,
              const uint8_t *pass, uint8_t *key)
 {
+    (void)md;
     size_t datal;
     datal = strlen((const char *)pass);
 
@@ -493,7 +494,8 @@ bytes_to_key(const cipher_t *cipher, const digest_type_t *md,
     unsigned char md_buf[MAX_MD_SIZE];
     int nkey;
     int addmd;
-    unsigned int i, j, mds;
+    unsigned int i, mds;
+    int j;
 
     mds  = 16;
     nkey = 16;
@@ -526,7 +528,8 @@ bytes_to_key(const cipher_t *cipher, const digest_type_t *md,
     unsigned char md_buf[MAX_MD_SIZE];
     int nkey;
     int addmd;
-    unsigned int i, j, mds;
+    unsigned int i, mds;
+    int j;
 
     nkey = 16;
     if (cipher != NULL) {
@@ -564,7 +567,8 @@ bytes_to_key(const cipher_t *cipher, const digest_type_t *md,
     unsigned char md_buf[MAX_MD_SIZE];
     int nkey;
     int addmd;
-    unsigned int i, j, mds;
+    unsigned int i, mds;
+    int j;
 
     nkey = 16;
     if (cipher != NULL) {

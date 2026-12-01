@@ -201,6 +201,7 @@ create_and_bind(const char *addr, const char *port)
 static void
 server_recv_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     server_ctx_t *server_recv_ctx = (server_ctx_t *)w;
     server_t *server              = server_recv_ctx->server;
     remote_t *remote              = server->remote;
@@ -323,7 +324,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
             close_and_free_server(EV_A_ server);
             return;
         }
-    } else if (s < remote->buf->len) {
+    } else if ((size_t)s < remote->buf->len) {
         remote->buf->len -= s;
         remote->buf->idx  = s;
         ev_io_stop(EV_A_ & server_recv_ctx->io);
@@ -338,6 +339,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
 static void
 server_send_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     server_ctx_t *server_send_ctx = (server_ctx_t *)w;
     server_t *server              = server_send_ctx->server;
     remote_t *remote              = server->remote;
@@ -357,7 +359,7 @@ server_send_cb(EV_P_ ev_io *w, int revents)
                 close_and_free_server(EV_A_ server);
             }
             return;
-        } else if (s < server->buf->len) {
+        } else if ((size_t)s < server->buf->len) {
             // partly sent, move memory, wait for the next time to send
             server->buf->len -= s;
             server->buf->idx += s;
@@ -375,6 +377,7 @@ server_send_cb(EV_P_ ev_io *w, int revents)
 static void
 remote_timeout_cb(EV_P_ ev_timer *watcher, int revents)
 {
+    (void)revents;
     remote_ctx_t *remote_ctx
         = cork_container_of(watcher, remote_ctx_t, watcher);
 
@@ -390,6 +393,7 @@ remote_timeout_cb(EV_P_ ev_timer *watcher, int revents)
 static void
 remote_recv_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     remote_ctx_t *remote_recv_ctx = (remote_ctx_t *)w;
     remote_t *remote              = remote_recv_ctx->remote;
     server_t *server              = remote->server;
@@ -500,7 +504,7 @@ remote_recv_cb(EV_P_ ev_io *w, int revents)
             close_and_free_remote(EV_A_ remote);
             close_and_free_server(EV_A_ server);
         }
-    } else if (s < server->buf->len) {
+    } else if ((size_t)s < server->buf->len) {
         server->buf->len -= s;
         server->buf->idx  = s;
         ev_io_stop(EV_A_ & remote_recv_ctx->io);
@@ -511,6 +515,7 @@ remote_recv_cb(EV_P_ ev_io *w, int revents)
 static void
 remote_send_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     remote_ctx_t *remote_send_ctx = (remote_ctx_t *)w;
     remote_t *remote              = remote_send_ctx->remote;
     server_t *server              = remote->server;
@@ -640,7 +645,7 @@ remote_send_cb(EV_P_ ev_io *w, int revents)
                 close_and_free_server(EV_A_ server);
             }
             return;
-        } else if (s < remote->buf->len) {
+        } else if ((size_t)s < remote->buf->len) {
             // partly sent, move memory, wait for the next time to send
             remote->buf->len -= s;
             remote->buf->idx += s;
@@ -888,6 +893,7 @@ close_and_free_server(EV_P_ server_t *server)
 static void
 accept_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     listen_ctx_t *listener = (listen_ctx_t *)w;
     struct sockaddr_storage destaddr;
     memset(&destaddr, 0, sizeof(struct sockaddr_storage));
@@ -1046,6 +1052,7 @@ accept_cb(EV_P_ ev_io *w, int revents)
 void
 signal_cb(int dummy)
 {
+    (void)dummy;
     keep_resolving = 0;
     exit(-1);
 }

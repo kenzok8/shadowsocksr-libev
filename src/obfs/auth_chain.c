@@ -112,6 +112,7 @@ obfs * auth_chain_a_new_obfs() {
 }
 
 int auth_chain_a_get_overhead(obfs *self) {
+    (void)self;
     return 4;
 }
 
@@ -178,6 +179,7 @@ unsigned int get_server_rand_len(auth_chain_local_data *local, int datalength) {
 }
 
 int auth_chain_a_pack_data(char *data, int datalength, char *outdata, auth_chain_local_data *local, server_info *server) {
+    (void)server;
     unsigned int rand_len = get_client_rand_len(local, datalength);
     int out_size = (int)rand_len + datalength + 2;
     outdata[0] = (char)((uint8_t)datalength ^ local->last_client_hash[14]);
@@ -508,6 +510,7 @@ int auth_chain_a_client_udp_pre_encrypt(obfs *self, char **pplaindata, int datal
 }
 
 int auth_chain_a_client_udp_post_decrypt(obfs *self, char **pplaindata, int datalength, size_t* capacity) {
+    (void)capacity;
     if (datalength <= 8)
         return 0;
 

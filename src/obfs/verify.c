@@ -46,6 +46,7 @@ int verify_simple_pack_data(char *data, int datalength, char *outdata) {
 }
 
 int verify_simple_client_pre_encrypt(obfs *self, char **pplaindata, int datalength, size_t *capacity) {
+    (void)self;
     char *plaindata = *pplaindata;
     //verify_simple_local_data *local = (verify_simple_local_data*)self->l_data;
     char * out_buffer = (char*)malloc((size_t)(datalength * 2 + 32));

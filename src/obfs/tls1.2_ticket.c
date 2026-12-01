@@ -41,6 +41,7 @@ obfs * tls12_ticket_auth_new_obfs() {
 }
 
 int tls12_ticket_auth_get_overhead(obfs *self) {
+    (void)self;
     return 5;
 }
 

@@ -93,12 +93,14 @@ typedef struct {
 static void *
 default_alloc(size_t size, int zero, void *user_data)
 {
+    (void)user_data;
     return zero ? calloc(1, size) : ss_malloc(size);
 }
 
 static void
 default_free(void *ptr, void *user_data)
 {
+    (void)user_data;
     ss_free(ptr);
 }
 
@@ -719,6 +721,7 @@ whitespace:
                         }
 
                     /* fall through: a comma without flag_need_comma is unexpected */
+                    __attribute__((fallthrough));
                     default:
 
                         sprintf(error, "%d:%d: Unexpected `%c` in object",

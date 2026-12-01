@@ -183,6 +183,7 @@ int http_simple_client_encode(obfs *self, char **pencryptdata, int datalength, s
 }
 
 int http_simple_client_decode(obfs *self, char **pencryptdata, int datalength, size_t* capacity, int *needsendback) {
+    (void)capacity;
     char *encryptdata = *pencryptdata;
     http_simple_local_data *local = (http_simple_local_data*)self->l_data;
     *needsendback = 0;

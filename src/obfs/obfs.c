@@ -25,6 +25,7 @@ obfs * new_obfs() {
 }
 
 int get_overhead(obfs *self) {
+    (void)self;
     return 0;
 }
 

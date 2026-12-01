@@ -102,7 +102,7 @@ static char *firewalld6_remove_rule = "firewall-cmd --direct --passthrough ipv6 
 static int
 run_cmd(const char *cmd)
 {
-    int ret = 0;
+    size_t ret = 0;
     char cmdstring[256];
 
     sprintf(cmdstring, "%s\n", cmd);

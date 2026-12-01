@@ -82,7 +82,7 @@ typedef struct {
 } ss_server_legacy_t;
 
 typedef struct {
-    size_t server_num;
+    int server_num;
     ss_server_t servers[MAX_SERVER_NUM];
 } ss_server_new_1_t;
 

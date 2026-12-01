@@ -84,6 +84,7 @@ obfs * auth_aes128_sha1_new_obfs() {
 }
 
 int auth_aes128_sha1_get_overhead(obfs *self) {
+    (void)self;
     return 9;
 }
 
@@ -987,6 +988,7 @@ int auth_aes128_sha1_client_udp_pre_encrypt(obfs *self, char **pplaindata, int d
 }
 
 int auth_aes128_sha1_client_udp_post_decrypt(obfs *self, char **pplaindata, int datalength, size_t* capacity) {
+    (void)capacity;
     if (datalength <= 4)
         return 0;
 

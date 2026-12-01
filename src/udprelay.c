@@ -267,7 +267,7 @@ parse_udprealy_header(const char *buf, const size_t buf_len,
     } else if ((atyp & ADDRTYPE_MASK) == 3) {
         // Domain name
         uint8_t name_len = *(uint8_t *)(buf + offset);
-        if (name_len + 4 <= buf_len) {
+        if ((size_t)(name_len + 4) <= buf_len) {
             if (storage != NULL) {
                 char tmp[257] = { 0 };
                 struct cork_ip ip;
@@ -578,6 +578,7 @@ close_and_free_remote(EV_P_ remote_ctx_t *ctx)
 static void
 remote_timeout_cb(EV_P_ ev_timer *watcher, int revents)
 {
+    (void)revents;
     remote_ctx_t *remote_ctx
         = cork_container_of(watcher, remote_ctx_t, watcher);
 
@@ -681,6 +682,7 @@ query_resolve_cb(struct sockaddr *addr, void *data)
 static void
 remote_recv_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     ssize_t r;
     remote_ctx_t *remote_ctx = (remote_ctx_t *)w;
     server_ctx_t *server_ctx = remote_ctx->server_ctx;
@@ -816,7 +818,7 @@ remote_recv_cb(EV_P_ ev_io *w, int revents)
 
 #endif
 
-    if (buf->len > packet_size) {
+    if (buf->len > (size_t)packet_size) {
         LOGE("[udp] remote_recv_sendto fragmentation");
         goto CLEAN_UP;
     }
@@ -887,6 +889,7 @@ CLEAN_UP:
 static void
 server_recv_cb(EV_P_ ev_io *w, int revents)
 {
+    (void)revents;
     server_ctx_t *server_ctx = (server_ctx_t *)w;
     struct sockaddr_storage src_addr;
     memset(&src_addr, 0, sizeof(struct sockaddr_storage));
@@ -915,11 +918,13 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
     msg.msg_iov     = iov;
     msg.msg_iovlen  = 1;
 
-    buf->len = recvmsg(server_ctx->fd, &msg, 0);
-    if (buf->len == -1) {
+    ssize_t r = recvmsg(server_ctx->fd, &msg, 0);
+    if (r == -1) {
         ERROR("[udp] server_recvmsg");
         goto CLEAN_UP;
-    } else if (buf->len > packet_size) {
+    }
+    buf->len = (size_t)r;
+    if (buf->len > (size_t)packet_size) {
         ERROR("[udp] UDP server_recv_recvmsg fragmentation");
         goto CLEAN_UP;
     }
@@ -1242,7 +1247,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
         goto CLEAN_UP;
     }
 
-    if (buf->len > packet_size) {
+    if (buf->len > (size_t)packet_size) {
         LOGE("[udp] server_recv_sendto fragmentation");
         goto CLEAN_UP;
     }
@@ -1264,7 +1269,7 @@ server_recv_cb(EV_P_ ev_io *w, int revents)
     int cache_hit  = 0;
     int need_query = 0;
 
-    if (buf->len - addr_header_len > packet_size) {
+    if (buf->len - addr_header_len > (size_t)packet_size) {
         LOGE("[udp] server_recv_sendto fragmentation");
         goto CLEAN_UP;
     }
@@ -1374,6 +1379,7 @@ CLEAN_UP:
 void
 free_cb(void *key, void *element)
 {
+    (void)key;
     remote_ctx_t *remote_ctx = (remote_ctx_t *)element;
 
     if (verbose) {
@@ -1392,6 +1398,10 @@ init_udprelay(const char *server_host, const char *server_port,
               int mtu, int timeout, const char *iface,
               cipher_env_t* cipher_env, const char *protocol, const char *protocol_param)
 {
+#ifdef MODULE_REMOTE
+    (void)protocol;
+    (void)protocol_param;
+#endif
     // Initialize ev loop
     struct ev_loop *loop = EV_DEFAULT;
 
