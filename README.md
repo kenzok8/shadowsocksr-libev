@@ -11,7 +11,7 @@ It is a port of [Shadowsocks](https://github.com/shadowsocks/shadowsocks)
 created by [@clowwindy](https://github.com/clowwindy), which is maintained by
 [@madeye](https://github.com/madeye) and [@linusyang](https://github.com/linusyang).
 
-Current maintained repository: [kenzok8/shadowsocksr-libev](https://github.com/kenzok8/shadowsocksr-libev) | Current maintained version: 2.5.11 | [Changelog](debian/changelog)
+Current maintained repository: [kenzok8/shadowsocksr-libev](https://github.com/kenzok8/shadowsocksr-libev) | Current maintained version: 2.5.12 | [Changelog](debian/changelog)
 
 ## Features
 
@@ -132,7 +132,7 @@ section below.
 ``` bash
 cd shadowsocksr-libev
 sudo apt-get install --no-install-recommends build-essential autoconf libtool libssl-dev \
-    gawk debhelper dh-systemd init-system-helpers pkg-config asciidoc xmlto apg libpcre3-dev zlib1g-dev -y
+    gawk debhelper dh-systemd init-system-helpers pkg-config asciidoc xmlto apg libpcre2-dev zlib1g-dev -y
 dpkg-buildpackage -b -us -uc -i
 cd ..
 sudo dpkg -i shadowsocks-libev*.deb
@@ -238,7 +238,7 @@ e.g. Ubuntu, Debian or Linux Mint, you can build the binary like this:
 
 ```bash
 # Debian / Ubuntu
-sudo apt-get install --no-install-recommends build-essential autoconf libtool libssl-dev libpcre3-dev asciidoc xmlto
+sudo apt-get install --no-install-recommends build-essential autoconf libtool libssl-dev libpcre2-dev asciidoc xmlto
 # CentOS / Fedora / RHEL
 sudo yum install gcc autoconf libtool automake make zlib-devel openssl-devel asciidoc xmlto
 ./configure && make
