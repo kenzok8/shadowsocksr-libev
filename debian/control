@@ -8,7 +8,7 @@ Build-Depends:
  debhelper (>= 9),
  dh-systemd (>= 1.5),
  gawk,
- libpcre3-dev,
+ libpcre2-dev,
  libssl-dev (>= 0.9.8),
  mime-support,
  pkg-config,
