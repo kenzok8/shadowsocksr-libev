@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: Linux
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
@@ -28,8 +28,7 @@ jobs:
         run: |
           ./configure \
             --disable-documentation \
-            --enable-system-shared-lib \
-            CFLAGS="-fcommon"
+            --enable-system-shared-lib
 
       - name: build
         run: make -j$(nproc)

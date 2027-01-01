@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,7 +23,7 @@ jobs:
       - name: Build
         run: |
           ./autogen.sh
-          ./configure --disable-documentation --enable-system-shared-lib CFLAGS="-fcommon"
+          ./configure --disable-documentation --enable-system-shared-lib
           make -j"$(nproc)"
 
       - name: Audit repository structure
