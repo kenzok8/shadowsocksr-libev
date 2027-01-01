@@ -7,7 +7,7 @@
 # details.
 # ----------------------------------------------------------------------
 
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.5)
 set(PROJECT_NAME ipset)
 set(RELEASE_DATE 2013-12-11)
 project(${PROJECT_NAME})

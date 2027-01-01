@@ -5,7 +5,7 @@
 # Please note that the package source code is licensed under its own license.
 
 project ( libudns )
-cmake_minimum_required ( VERSION 2.8 )
+cmake_minimum_required ( VERSION 3.5 )
 
 include_directories( ${CMAKE_CURRENT_BINARY_DIR} )
 

@@ -21,9 +21,13 @@ elseif(${with_crypto_library} STREQUAL "mbedtls")
     set(USE_CRYPTO_MBEDTLS 1)
 endif()
 
-find_package(PCRE REQUIRED)
-include_directories(${PCRE_INCLUDE_DIR})
-list ( APPEND CMAKE_REQUIRED_INCLUDES ${PCRE_INCLUDE_DIR})
+find_path(PCRE2_INCLUDE_DIR NAMES pcre2.h)
+find_library(PCRE2_LIBRARY NAMES pcre2-8)
+if (NOT PCRE2_INCLUDE_DIR OR NOT PCRE2_LIBRARY)
+    message(FATAL_ERROR "Could NOT find PCRE2 (missing: pcre2.h / libpcre2-8). Install libpcre2-dev.")
+endif()
+include_directories(${PCRE2_INCLUDE_DIR})
+list ( APPEND CMAKE_REQUIRED_INCLUDES ${PCRE2_INCLUDE_DIR})
 
 
 # Platform checks
@@ -55,8 +59,10 @@ check_include_files ( "openssl/pem.h" HAVE_OPENSSL_PEM_H )
 check_include_files ( "openssl/rand.h" HAVE_OPENSSL_RAND_H )
 check_include_files ( "openssl/rsa.h" HAVE_OPENSSL_RSA_H )
 check_include_files ( "openssl/sha.h" HAVE_OPENSSL_SHA_H )
-check_include_files ( pcre.h HAVE_PCRE_H )
-check_include_files ( "pcre/pcre.h" HAVE_PCRE_PCRE_H )
+# pcre2.h requires PCRE2_CODE_UNIT_WIDTH to be defined before inclusion
+set(CMAKE_REQUIRED_DEFINITIONS -DPCRE2_CODE_UNIT_WIDTH=8)
+check_include_files ( pcre2.h HAVE_PCRE2_H )
+unset(CMAKE_REQUIRED_DEFINITIONS)
 check_include_files ( poll.h HAVE_POLL_H )
 check_include_files ( port.h HAVE_PORT_H )
 check_include_files ( stdint.h HAVE_STDINT_H )
@@ -140,7 +146,7 @@ else(HAVE_WINSOCK2_H)
     check_function_exists(getservbyname HAVE_GETSERVBYNAME)
 endif(HAVE_WINSOCK2_H)
 
-find_library ( HAVE_LIBPCRE pcre )
+find_library ( HAVE_LIBPCRE2 pcre2-8 )
 find_library ( HAVE_LIBRT rt )
 find_library ( HAVE_LIBSOCKET socket )
 

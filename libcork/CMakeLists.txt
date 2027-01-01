@@ -6,7 +6,7 @@
 # Please see the COPYING file in this distribution for license details.
 # ----------------------------------------------------------------------
 
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.5)
 set(PROJECT_NAME libcork)
 set(RELEASE_DATE 2015-09-03)
 project(${PROJECT_NAME})

@@ -83,8 +83,8 @@
 /* Define to 1 if you have the <langinfo.h> header file. */
 #cmakedefine HAVE_LANGINFO_H 1
 
-/* Compiling with pcre support */
-#cmakedefine HAVE_LIBPCRE 1
+/* Compiling with pcre2 support */
+#cmakedefine HAVE_LIBPCRE2 1
 
 /* Define to 1 if you have the `rt' library (-lrt). */
 #cmakedefine HAVE_LIBRT 1
@@ -150,11 +150,8 @@
 /* Define to 1 if you have the <openssl/sha.h> header file. */
 #cmakedefine HAVE_OPENSSL_SHA_H 1
 
-/* Define to 1 if you have the <pcre.h> header file. */
-#cmakedefine HAVE_PCRE_H 1
-
-/* Define to 1 if you have the <pcre/pcre.h> header file. */
-#cmakedefine HAVE_PCRE_PCRE_H 1
+/* Define to 1 if you have the <pcre2.h> header file. */
+#cmakedefine HAVE_PCRE2_H 1
 
 /* Define to 1 if you have the `poll' function. */
 #cmakedefine HAVE_POLL 1

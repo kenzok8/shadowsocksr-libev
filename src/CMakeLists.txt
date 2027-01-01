@@ -106,7 +106,7 @@ set (ss_lib_net
         ${ss_lib_common}
         ${LIBCRYPTO}
         libipset
-        ${PCRE_LIBRARIES}
+        ${PCRE2_LIBRARY}
         udns
         sodium
         )

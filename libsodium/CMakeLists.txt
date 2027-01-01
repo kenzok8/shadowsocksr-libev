@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.4)
+cmake_minimum_required(VERSION 3.5)
 project(libsodium_Cmake C CXX ASM)
 
 #TODO?: Add mmx, SSE2, SSE3, SSSE3 checks.
